@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Student Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --bg-gradient: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--glass);
+            color: white;
+            border-color: var(--glass-border);
+        }
+
+        .nav-item.active {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-section {
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .welcome-text p {
+            color: var(--text-dim);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-purple {
+            background: rgba(139, 92, 246, 0.2);
+            color: #A78BFA;
+        }
+
+        .icon-green {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34D399;
+        }
+
+        .icon-orange {
+            background: rgba(245, 158, 11, 0.2);
+            color: #FBBF24;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .card-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Charts Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Table Styling */
+        .table-card {
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .subject-tag {
+            background: var(--glass);
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* Suggestion Section */
+        .suggestion-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 20px;
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .suggestion-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Progress Bar Animation */
+        .mini-progress {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Subjects Grid */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .subject-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .subject-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Settings Styles */
+        .settings-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 600px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 0.8rem;
+            border-radius: 12px;
+            color: white;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+
+        /* Certifications Gallery */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .cert-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .cert-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <i data-lucide="layout-dashboard"></i>
+            <span>EduPulse</span>
+        </div>
+        <nav class="nav-links">
+            <div class="nav-item active" data-view="dashboard"><i data-lucide="home"></i> Dashboard</div>
+            <div class="nav-item" data-view="subjects"><i data-lucide="book-open"></i> Subjects</div>
+            <div class="nav-item" data-view="certifications"><i data-lucide="award"></i> Certifications</div>
+            <div class="nav-item" data-view="settings"><i data-lucide="settings"></i> Settings</div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-section">
+            <div class="welcome-text">
+                <h1 id="userGreeting">Hello, Prisha 👋</h1>
+                <p>Welcome back! Here's your progress overview.</p>
+            </div>
+            <div class="profile-badge">
+                <i data-lucide="bell" style="margin-right: 1rem; cursor: pointer;"></i>
+                <img id="userAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Prisha" alt="Avatar"
+                    style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary);">
+            </div>
+        </header>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboard" class="view active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-label">Attendance</span>
+                        <div class="icon-box icon-purple">
+                            <i data-lucide="calendar-check"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="attendanceVal">85%</div>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" id="attendanceBar" style="width: 85%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-label">Avg. Percentage</span>
+                        <div class="icon-box icon-green">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="percentageVal">--</div>
+                    <p style="font-size: 0.8rem; color: var(--secondary); margin-top: 0.5rem;">+2.4% from last month</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-label">Total Credits</span>
+                        <div class="icon-box icon-orange">
+                            <i data-lucide="zap"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">124</div>
+                    <p style="font-size: 0.8rem; color: var(--accent); margin-top: 0.5rem;">Rank: Gold Elite</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Performance Analysis</h3>
+                        <i data-lucide="more-horizontal" style="color: var(--text-dim); cursor: pointer;"></i>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="marksChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card"
+                    style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                    <h3>Status</h3>
+                    <div style="margin: 2rem 0; position: relative;">
+                        <canvas id="statusCircle" width="120" height="120"></canvas>
+                        <div
+                            style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.2rem;">
+                            On Track</div>
+                    </div>
+                    <p style="color: var(--text-dim);">You are in the top 5% of your class!</p>
+                </div>
+            </div>
+
+            <div class="card table-card">
+                <div class="card-header">
+                    <h3>Detailed Marks Breakdown</h3>
+                </div>
+                <table id="marksTable">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Grade</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marksTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="suggestion-box">
+                <div class="suggestion-icon">💡</div>
+                <div>
+                    <h3 style="margin-bottom: 0.25rem;">AI Insight</h3>
+                    <p id="suggestionText" style="color: var(--text-dim); line-height: 1.5;">Analyzing your performance
+                        data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBJECTS VIEW -->
+        <div id="subjects" class="view">
+            <h2 style="margin-bottom: 1.5rem;">My Subjects</h2>
+            <div class="subjects-grid">
+                <div class="card subject-card">
+                    <div class="subject-info">
+                        <h3>Mathematics</h3>
+                        <span class="subject-tag">Core</span>
+                    </div>
+                    <p style="color: var(--text-dim);">Instructor: Dr. Smith</p>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" style="width: 80%;"></div>
+                    </div>
+                    <p style="font-size: 0.85rem;">80% Syllabus Completed</p>
+                </div>
+                <div class="card subject-card">
+                    <div class="subject-info">
+                        <h3>Python Programming</h3>
+                        <span class="subject-tag">Tech</span>
+                    </div>
+                    <p style="color: var(--text-dim);">Instructor: Prof. Garcia</p>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" style="width: 95%;"></div>
+                    </div>
+                    <p style="font-size: 0.85rem;">95% Syllabus Completed</p>
+                </div>
+                <div class="card subject-card">
+                    <div class="subject-info">
+                        <h3>Java Development</h3>
+                        <span class="subject-tag">Tech</span>
+                    </div>
+                    <p style="color: var(--text-dim);">Instructor: Prof. Lee</p>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" style="width: 60%;"></div>
+                    </div>
+                    <p style="font-size: 0.85rem;">60% Syllabus Completed</p>
+                </div>
+                <div class="card subject-card">
+                    <div class="subject-info">
+                        <h3>Database Systems</h3>
+                        <span class="subject-tag">Data</span>
+                    </div>
+                    <p style="color: var(--text-dim);">Instructor: Dr. Brown</p>
+                    <div class="mini-progress">
+                        <div class="mini-progress-fill" style="width: 75%;"></div>
+                    </div>
+                    <p style="font-size: 0.85rem;">75% Syllabus Completed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CERTIFICATIONS VIEW -->
+        <div id="certifications" class="view">
+            <h2 style="margin-bottom: 1.5rem;">Earned Certifications</h2>
+            <div class="cert-grid">
+                <div class="card cert-card">
+                    <div class="cert-icon">🏆</div>
+                    <h3>Python Master</h3>
+                    <p style="color: var(--text-dim); font-size: 0.9rem;">Issued Apr 2024</p>
+                </div>
+                <div class="card cert-card">
+                    <div class="cert-icon">🌟</div>
+                    <h3>Perfect Attendance</h3>
+                    <p style="color: var(--text-dim); font-size: 0.9rem;">Issued Mar 2024</p>
+                </div>
+                <div class="card cert-card">
+                    <div class="cert-icon">💻</div>
+                    <h3>UI/UX Basics</h3>
+                    <p style="color: var(--text-dim); font-size: 0.9rem;">Issued Feb 2024</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS VIEW -->
+        <div id="settings" class="view">
+            <h2 style="margin-bottom: 1.5rem;">Account Settings</h2>
+            <div class="card">
+                <form class="settings-form" id="settingsForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="nameInput" value="Prisha">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" value="prisha@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" value="Computer Science">
+                    </div>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Data processing
+        const subjectData = [
+            { name: 'Math', score: 80, grade: 'A', tag: 'Mathematics' },
+            { name: 'Python', score: 85, grade: 'A+', tag: 'Python Programming' },
+            { name: 'Java', score: 78, grade: 'B+', tag: 'Java Development' },
+            { name: 'DBMS', score: 82, grade: 'A', tag: 'Database Systems' }
+        ];
+
+        // Populate Table
+        const tableBody = document.getElementById('marksTableBody');
+        subjectData.forEach(s => {
+            const row = `<tr>
+                <td><span class="subject-tag">${s.tag}</span></td>
+                <td style="color: #60A5FA;">${s.grade}</td>
+                <td>${s.score}/100</td>
+                <td style="color: var(--secondary);">Passed</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+
+        const avg = subjectData.reduce((acc, curr) => acc + curr.score, 0) / subjectData.length;
+        document.getElementById('percentageVal').innerText = avg.toFixed(1) + '%';
+
+        // Suggestion Logic
+        const suggestionText = document.getElementById('suggestionText');
+        if (avg >= 80) {
+            suggestionText.innerText = "Exceptional work! Your focus on Python and DBMS is paying off. Consider taking the Advanced Certification next month to stay ahead.";
+        } else if (avg >= 60) {
+            suggestionText.innerText = "You're doing great! A bit more focus on Java logic could push your overall average above 85%. Keep up the consistent effort.";
+        } else {
+            suggestionText.innerText = "Time to level up! We recommend focusing on the core concepts of Python and Math this week. You've got this!";
+        }
+
+        // Performance Chart
+        const ctx = document.getElementById('marksChart').getContext('2d');
+        let marksChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: subjectData.map(s => s.name),
+                datasets: [{
+                    label: 'Score',
+                    data: subjectData.map(s => s.score),
+                    backgroundColor: ['rgba(139, 92, 246, 0.4)', 'rgba(16, 185, 129, 0.4)', 'rgba(245, 158, 11, 0.4)', 'rgba(96, 165, 250, 0.4)'],
+                    borderColor: ['#8B5CF6', '#10B981', '#F59E0B', '#60A5FA'],
+                    borderWidth: 2,
+                    borderRadius: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
+            }
+        });
+
+        // Status Circle
+        const sCtx = document.getElementById('statusCircle').getContext('2d');
+        new Chart(sCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [85, 15],
+                    backgroundColor: ['#10B981', 'rgba(255, 255, 255, 0.05)'],
+                    borderWidth: 0,
+                    circumference: 180,
+                    rotation: 270,
+                }]
+            },
+            options: {
+                cutout: '80%',
+                responsive: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // VIEW SWITCHER LOGIC
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.view');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetView = item.getAttribute('data-view');
+
+                // Update active nav
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                // Switch views
+                views.forEach(v => {
+                    v.classList.remove('active');
+                    if (v.id === targetView) v.classList.add('active');
+                });
+            });
+        });
+
+        // SETTINGS LOGIC
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('nameInput').value;
+            document.getElementById('userGreeting').innerText = `Hello, ${newName} 👋`;
+            document.getElementById('userAvatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${newName}`;
+            alert("Settings saved successfully!");
+        });
+    </script>
+</body>
+
+</html>
